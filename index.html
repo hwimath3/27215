@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>이차함수 최대/최소 변형 문제</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <!-- MathJax Configuration: Enable $ for inline math -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']]
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
+        body { font-family: 'Noto Sans KR', sans-serif; }
+        .canvas-container { position: relative; width: 100%; height: 300px; margin: 0 auto; }
+        canvas { background-color: #fff; border-radius: 8px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05); width: 100%; height: 100%; border: 1px solid #e2e8f0; }
+        .fade-in { animation: fadeIn 0.6s ease-out forwards; }
+        .slide-up { animation: slideUp 0.5s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Custom range slider styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #4f46e5;
+            cursor: pointer;
+            margin-top: -8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen p-4 md:p-8">
+
+    <div class="max-w-5xl mx-auto space-y-6">
+
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <span class="inline-block py-1 px-3 rounded-full bg-indigo-100 text-indigo-700 text-sm font-bold mb-2">수학 II - 이차함수의 활용</span>
+            <h1 class="text-3xl md:text-4xl font-bold text-slate-800 mb-2">이차함수 최댓값과 최솟값</h1>
+            <p class="text-slate-500">숫자변형 문제</p>
+        </header>
+
+        <div class="grid md:grid-cols-2 gap-6">
+
+            <!-- Left Column: Problem & Input -->
+            <div class="space-y-6">
+                <!-- Problem Card -->
+                <div class="bg-white p-6 md:p-8 rounded-2xl shadow-lg border-l-8 border-indigo-600 relative overflow-hidden group hover:shadow-xl transition-shadow duration-300">
+                    <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                        <svg class="w-24 h-24 text-indigo-600" fill="currentColor" viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+                    </div>
+
+                    <div class="flex items-baseline mb-4">
+                        <span class="text-2xl font-bold text-indigo-600 mr-3 italic">Q.</span>
+                        <span class="text-lg text-slate-700 font-medium">다음 물음에 답하시오.</span>
+                    </div>
+
+                    <div class="text-lg leading-loose text-slate-800 space-y-4">
+                        <p>
+                            두 자연수 $a$, $b$에 대하여 닫힌구간 $[-3, 3]$에서 이차함수
+                        </p>
+                        <div class="bg-indigo-50 py-4 px-6 rounded-lg text-center my-4 border border-indigo-100">
+                            $$ f(x) = (x-a)^2 + 2b $$
+                        </div>
+                        <p>
+                            의 <span class="font-bold text-indigo-700">최댓값</span>을 $M$, <span class="font-bold text-red-600">최솟값</span>을 $m$이라 하자.
+                        </p>
+                        <p>
+                            $M \le 50$이고 $m \ge 4$를 만족시키는 모든 순서쌍 $(a, b)$의 개수를 구하시오.
+                        </p>
+                    </div>
+
+                    <!-- Options -->
+                    <div class="grid grid-cols-5 gap-2 mt-8 select-none">
+                        <label class="cursor-pointer group flex flex-col items-center">
+                            <input type="radio" name="answer" value="1" class="peer sr-only">
+                            <div class="w-10 h-10 rounded-full border-2 border-slate-300 peer-checked:border-indigo-600 peer-checked:bg-indigo-600 peer-checked:text-white flex items-center justify-center font-bold transition-all mb-1 group-hover:border-indigo-400">1</div>
+                            <span class="text-sm font-medium text-slate-600 group-hover:text-indigo-600">① 27</span>
+                        </label>
+                        <label class="cursor-pointer group flex flex-col items-center">
+                            <input type="radio" name="answer" value="2" class="peer sr-only">
+                            <div class="w-10 h-10 rounded-full border-2 border-slate-300 peer-checked:border-indigo-600 peer-checked:bg-indigo-600 peer-checked:text-white flex items-center justify-center font-bold transition-all mb-1 group-hover:border-indigo-400">2</div>
+                            <span class="text-sm font-medium text-slate-600 group-hover:text-indigo-600">② 30</span>
+                        </label>
+                        <label class="cursor-pointer group flex flex-col items-center">
+                            <input type="radio" name="answer" value="3" class="peer sr-only">
+                            <div class="w-10 h-10 rounded-full border-2 border-slate-300 peer-checked:border-indigo-600 peer-checked:bg-indigo-600 peer-checked:text-white flex items-center justify-center font-bold transition-all mb-1 group-hover:border-indigo-400">3</div>
+                            <span class="text-sm font-medium text-slate-600 group-hover:text-indigo-600">③ 33</span>
+                        </label>
+                        <label class="cursor-pointer group flex flex-col items-center">
+                            <input type="radio" name="answer" value="4" class="peer sr-only">
+                            <div class="w-10 h-10 rounded-full border-2 border-slate-300 peer-checked:border-indigo-600 peer-checked:bg-indigo-600 peer-checked:text-white flex items-center justify-center font-bold transition-all mb-1 group-hover:border-indigo-400">4</div>
+                            <span class="text-sm font-medium text-slate-600 group-hover:text-indigo-600">④ 36</span>
+                        </label>
+                        <label class="cursor-pointer group flex flex-col items-center">
+                            <input type="radio" name="answer" value="5" class="peer sr-only">
+                            <div class="w-10 h-10 rounded-full border-2 border-slate-300 peer-checked:border-indigo-600 peer-checked:bg-indigo-600 peer-checked:text-white flex items-center justify-center font-bold transition-all mb-1 group-hover:border-indigo-400">5</div>
+                            <span class="text-sm font-medium text-slate-600 group-hover:text-indigo-600">⑤ 39</span>
+                        </label>
+                    </div>
+
+                    <div class="mt-6">
+                        <button id="check-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-xl shadow-md transition-all transform active:scale-95 flex items-center justify-center gap-2">
+                            <span>정답 확인하기</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div id="feedback-area" class="hidden mt-4 p-4 rounded-lg text-center font-bold slide-up"></div>
+                </div>
+            </div>
+
+            <!-- Right Column: Visualization & Solution -->
+            <div class="space-y-6">
+                <!-- Visualizer -->
+                <div class="bg-white p-6 rounded-2xl shadow-lg">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-lg font-bold text-slate-700 flex items-center gap-2">
+                            <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                            그래프 시각화
+                        </h2>
+                        <span class="text-xs font-mono bg-slate-100 px-2 py-1 rounded text-slate-500">y = f(x)</span>
+                    </div>
+
+                    <div class="canvas-container">
+                        <canvas id="functionCanvas"></canvas>
+                    </div>
+
+                    <div class="mt-6 space-y-4">
+                        <div>
+                            <div class="flex justify-between text-sm font-bold text-slate-600 mb-1">
+                                <label for="a-slider">꼭짓점 위치 $a$ 조절</label>
+                                <span id="a-value" class="text-indigo-600">1</span>
+                            </div>
+                            <input type="range" id="a-slider" min="1" max="6" step="1" value="1" class="w-full">
+                            <div class="flex justify-between text-xs text-slate-400 mt-1 font-mono">
+                                <span>1</span>
+                                <span>3</span>
+                                <span>6</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-sm font-bold text-slate-600 mb-1">
+                                <label for="b-slider">y절편 조절 $b$</label>
+                                <span id="b-value" class="text-emerald-600">2</span>
+                            </div>
+                            <input type="range" id="b-slider" min="1" max="12" step="1" value="2" class="w-full">
+                            <div class="flex justify-between text-xs text-slate-400 mt-1 font-mono">
+                                <span>1</span>
+                                <span>6</span>
+                                <span>12</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-blue-50 p-3 rounded-lg border border-blue-100">
+                                <p class="text-xs text-blue-600 font-bold mb-1">현재 구간 최댓값 M</p>
+                                <p id="curr-max" class="text-xl font-mono font-bold text-slate-800">-</p>
+                            </div>
+                            <div class="bg-red-50 p-3 rounded-lg border border-red-100">
+                                <p class="text-xs text-red-600 font-bold mb-1">현재 구간 최솟값 m</p>
+                                <p id="curr-min" class="text-xl font-mono font-bold text-slate-800">-</p>
+                            </div>
+                        </div>
+                        <div id="condition-check" class="text-center p-2 rounded-lg bg-slate-50 text-sm font-medium"></div>
+                        <p class="text-xs text-slate-500 text-center leading-relaxed">
+                            슬라이더를 움직여 $a$와 $b$를 조절해보세요.<br>
+                            파란색 영역이 정의된 구간 $[-3, 3]$ 입니다.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Solution (Hidden by default) -->
+                <div id="solution-card" class="hidden bg-white p-6 rounded-2xl shadow-lg border-t-4 border-emerald-500 slide-up">
+                    <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-sm">解</span>
+                        풀이 과정
+                    </h3>
+
+                    <div class="space-y-6 text-slate-700 leading-relaxed">
+                        <div class="border-b border-slate-100 pb-4">
+                            <h4 class="font-bold text-indigo-600 mb-2 text-sm">STEP 1. 함수 분석</h4>
+                            <p class="text-sm mb-2">$f(x) = (x-a)^2 + 2b$는 꼭짓점이 $(a, 2b)$인 아래로 볼록한 포물선입니다.</p>
+                            <div class="bg-slate-50 p-2 rounded text-sm text-center">
+                                <p>$a$가 자연수이므로 꼭짓점의 $x$좌표는 항상 양수입니다.</p>
+                                <p class="mt-1">정의역 $[-3, 3]$에서 최솟값과 최댓값을 구해야 합니다.</p>
+                            </div>
+                        </div>
+
+                        <div class="border-b border-slate-100 pb-4">
+                            <h4 class="font-bold text-indigo-600 mb-2 text-sm">STEP 2. 최솟값 m 조건 분석</h4>
+                            <p class="text-sm">
+                                <strong>Case 1:</strong> $a \le 3$인 경우 (꼭짓점이 정의역 내부)<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;$m = 2b$ (꼭짓점에서 최솟값)<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;$m \ge 4 \Rightarrow 2b \ge 4 \Rightarrow b \ge 2$
+                            </p>
+                            <p class="text-sm mt-2">
+                                <strong>Case 2:</strong> $a > 3$인 경우 (꼭짓점이 정의역 오른쪽)<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;$m = f(3) = (3-a)^2 + 2b$<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;$m \ge 4 \Rightarrow (3-a)^2 + 2b \ge 4$
+                            </p>
+                        </div>
+
+                        <div class="border-b border-slate-100 pb-4">
+                            <h4 class="font-bold text-indigo-600 mb-2 text-sm">STEP 3. 최댓값 M 조건 분석</h4>
+                            <p class="text-sm">
+                                $a$가 자연수이므로 꼭짓점은 항상 $x=0$의 오른쪽에 있습니다.<br>
+                                따라서 최댓값은 항상 왼쪽 끝점 $x=-3$에서 발생합니다.
+                            </p>
+                            <div class="bg-slate-50 p-2 rounded text-sm font-mono text-center mt-2">
+                                $M = f(-3) = (-3-a)^2 + 2b = (a+3)^2 + 2b$<br>
+                                $M \le 50 \Rightarrow (a+3)^2 + 2b \le 50$
+                            </div>
+                        </div>
+
+                        <div class="border-b border-slate-100 pb-4">
+                            <h4 class="font-bold text-indigo-600 mb-2 text-sm">STEP 4. 순서쌍 개수 계산</h4>
+                            <p class="text-sm mb-2"><strong>$a \in \{1, 2, 3\}$일 때</strong> (꼭짓점이 정의역 내부)</p>
+                            <div class="bg-slate-50 p-2 rounded text-sm">
+                                <p>조건: $m = 2b \ge 4$ → $b \ge 2$</p>
+                                <p>조건: $M = (a+3)^2 + 2b \le 50$</p>
+                            </div>
+                            <div class="bg-slate-50 p-2 rounded text-sm mt-2">
+                                <p>$a=1$: $(1+3)^2=16$, $2b \le 34$, $b \le 17$, $b \ge 2$ → $b \in \{2,...,17\}$: <strong>16개</strong></p>
+                                <p>$a=2$: $(2+3)^2=25$, $2b \le 25$, $b \le 12$, $b \ge 2$ → $b \in \{2,...,12\}$: <strong>11개</strong></p>
+                                <p>$a=3$: $(3+3)^2=36$, $2b \le 14$, $b \le 7$, $b \ge 2$ → $b \in \{2,...,7\}$: <strong>6개</strong></p>
+                            </div>
+                            <p class="text-sm mt-2 mb-2"><strong>$a \ge 4$일 때</strong> (꼭짓점이 정의역 오른쪽)</p>
+                            <div class="bg-slate-50 p-2 rounded text-sm">
+                                <p>$a=4$: $M = 49 + 2b \le 50$ → $b \le 0.5$, 자연수 없음</p>
+                                <p>$a \ge 5$: $(a+3)^2 \ge 64 > 50$, 조건 불만족</p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="font-bold text-indigo-600 mb-2 text-sm">STEP 5. 최종 계산</h4>
+                            <div class="bg-emerald-100 p-4 rounded text-center font-bold text-xl text-emerald-800">
+                                $$ 16 + 11 + 6 = \boxed{33} $$
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Canvas Visualization Logic ---
+        const canvas = document.getElementById('functionCanvas');
+        const ctx = canvas.getContext('2d');
+        const sliderA = document.getElementById('a-slider');
+        const sliderB = document.getElementById('b-slider');
+        const aValueDisplay = document.getElementById('a-value');
+        const bValueDisplay = document.getElementById('b-value');
+        const maxDisplay = document.getElementById('curr-max');
+        const minDisplay = document.getElementById('curr-min');
+        const conditionCheck = document.getElementById('condition-check');
+
+        // Function parameters
+        // f(x) = (x-a)^2 + 2b
+        function f(x, a, b) {
+            return Math.pow(x - a, 2) + 2 * b;
+        }
+
+        function draw() {
+            // 1. High DPI & Responsive Sizing Setup
+            const container = canvas.parentElement;
+            const dpr = window.devicePixelRatio || 1;
+            const rect = container.getBoundingClientRect();
+
+            // Set actual canvas size (for sharp rendering on retina screens)
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+
+            // Normalize coordinate system to CSS pixels
+            ctx.scale(dpr, dpr);
+
+            // Logical dimensions for drawing
+            const width = rect.width;
+            const height = rect.height;
+
+            const a = parseInt(sliderA.value);
+            const b = parseInt(sliderB.value);
+
+            // Update UI text
+            aValueDisplay.innerText = `a = ${a}`;
+            bValueDisplay.innerText = `b = ${b}`;
+
+            // Calculate Max/Min in range [-3, 3]
+            const xMin = -3;
+            const xMax = 3;
+
+            // For parabola opening upward with vertex at x=a
+            // Minimum is at vertex if a is in [xMin, xMax], otherwise at the closer endpoint
+            let currMin, currMax;
+
+            if (a <= xMin) {
+                currMin = f(xMin, a, b);
+            } else if (a >= xMax) {
+                currMin = f(xMax, a, b);
+            } else {
+                currMin = f(a, a, b); // = 2b
+            }
+
+            // Maximum is at the endpoint farther from the vertex
+            const fAtMin = f(xMin, a, b);
+            const fAtMax = f(xMax, a, b);
+            currMax = Math.max(fAtMin, fAtMax);
+
+            maxDisplay.innerText = currMax;
+            minDisplay.innerText = currMin;
+
+            // Check conditions
+            const condM = currMax <= 50;
+            const condm = currMin >= 4;
+            if (condM && condm) {
+                conditionCheck.innerHTML = '<span class="text-green-600">O 조건 만족: M <= 50, m >= 4</span>';
+                conditionCheck.className = 'text-center p-2 rounded-lg bg-green-50 text-sm font-medium';
+            } else {
+                let msg = [];
+                if (!condM) msg.push('M > 50');
+                if (!condm) msg.push('m < 4');
+                conditionCheck.innerHTML = '<span class="text-red-600">X 조건 불만족: ' + msg.join(', ') + '</span>';
+                conditionCheck.className = 'text-center p-2 rounded-lg bg-red-50 text-sm font-medium';
+            }
+
+            // Coordinate System settings
+            const padding = 40;
+            const graphWidth = width - padding * 2;
+            const graphHeight = height - padding * 2;
+
+            // X Scale: -4 to 8
+            const xMinGraph = -4;
+            const xMaxGraph = 8;
+            const xScale = graphWidth / (xMaxGraph - xMinGraph);
+
+            // Y Scale: 0 to 60
+            const yMinVal = 0;
+            const yMaxVal = 60;
+            const yRange = yMaxVal - yMinVal;
+            const yScale = graphHeight / yRange;
+
+            function toCanvasX(val) { return padding + (val - xMinGraph) * xScale; }
+            function toCanvasY(val) { return height - padding - (val - yMinVal) * yScale; }
+
+            // Clear canvas
+            ctx.clearRect(0, 0, width, height);
+
+            // Draw Axes
+            ctx.beginPath();
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1;
+            // X Axis (y=0)
+            ctx.moveTo(padding, toCanvasY(0));
+            ctx.lineTo(width - padding, toCanvasY(0));
+            // Y Axis (x=0)
+            ctx.moveTo(toCanvasX(0), padding);
+            ctx.lineTo(toCanvasX(0), height - padding);
+            ctx.stroke();
+
+            // Draw domain boundaries
+            ctx.beginPath();
+            ctx.setLineDash([5, 5]);
+            ctx.strokeStyle = '#6366f1';
+            ctx.lineWidth = 1;
+            ctx.moveTo(toCanvasX(-3), padding);
+            ctx.lineTo(toCanvasX(-3), height - padding);
+            ctx.moveTo(toCanvasX(3), padding);
+            ctx.lineTo(toCanvasX(3), height - padding);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Draw Full Function Ghost (Light Gray)
+            ctx.beginPath();
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 2;
+            for(let x = xMinGraph; x <= xMaxGraph; x += 0.1) {
+                const y = f(x, a, b);
+                if(x === xMinGraph) ctx.moveTo(toCanvasX(x), toCanvasY(y));
+                else ctx.lineTo(toCanvasX(x), toCanvasY(y));
+            }
+            ctx.stroke();
+
+            // Draw Filled Area for domain [-3, 3]
+            ctx.beginPath();
+            ctx.fillStyle = 'rgba(79, 70, 229, 0.1)';
+            ctx.moveTo(toCanvasX(-3), toCanvasY(0));
+            ctx.lineTo(toCanvasX(-3), toCanvasY(f(-3, a, b)));
+
+            for(let x = -3; x <= 3; x += 0.05) {
+                ctx.lineTo(toCanvasX(x), toCanvasY(f(x, a, b)));
+            }
+            ctx.lineTo(toCanvasX(3), toCanvasY(f(3, a, b)));
+            ctx.lineTo(toCanvasX(3), toCanvasY(0));
+            ctx.closePath();
+            ctx.fill();
+
+            // Draw Active Function Line (Blue) for domain
+            ctx.beginPath();
+            ctx.strokeStyle = '#4f46e5';
+            ctx.lineWidth = 3;
+            for(let x = -3; x <= 3; x += 0.05) {
+                const y = f(x, a, b);
+                if(x === -3) ctx.moveTo(toCanvasX(x), toCanvasY(y));
+                else ctx.lineTo(toCanvasX(x), toCanvasY(y));
+            }
+            ctx.stroke();
+
+            // Draw vertex point
+            ctx.beginPath();
+            ctx.fillStyle = '#10b981';
+            ctx.arc(toCanvasX(a), toCanvasY(2*b), 6, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Draw max point (at x=-3)
+            ctx.beginPath();
+            ctx.fillStyle = '#3b82f6';
+            ctx.arc(toCanvasX(-3), toCanvasY(f(-3, a, b)), 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Draw min point
+            let minX = a;
+            if (a < -3) minX = -3;
+            if (a > 3) minX = 3;
+            ctx.beginPath();
+            ctx.fillStyle = '#ef4444';
+            ctx.arc(toCanvasX(minX), toCanvasY(f(minX, a, b)), 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Labels
+            ctx.fillStyle = '#64748b';
+            ctx.font = '12px sans-serif';
+            ctx.fillText('-3', toCanvasX(-3) - 8, toCanvasY(0) + 15);
+            ctx.fillText('3', toCanvasX(3) - 4, toCanvasY(0) + 15);
+            ctx.fillText('0', toCanvasX(0) - 10, toCanvasY(0) + 15);
+
+            // Legend
+            ctx.fillStyle = '#3b82f6';
+            ctx.fillText('Max', toCanvasX(-3) - 15, toCanvasY(f(-3, a, b)) - 10);
+            ctx.fillStyle = '#ef4444';
+            ctx.fillText('Min', toCanvasX(minX) + 8, toCanvasY(f(minX, a, b)) + 5);
+            ctx.fillStyle = '#10b981';
+            ctx.fillText('(' + a + ', ' + (2*b) + ')', toCanvasX(a) + 8, toCanvasY(2*b) - 5);
+
+            // Draw M=50 line
+            ctx.beginPath();
+            ctx.setLineDash([3, 3]);
+            ctx.strokeStyle = '#f97316';
+            ctx.lineWidth = 1;
+            ctx.moveTo(padding, toCanvasY(50));
+            ctx.lineTo(width - padding, toCanvasY(50));
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#f97316';
+            ctx.fillText('M=50', width - padding - 35, toCanvasY(50) - 5);
+
+            // Draw m=4 line
+            ctx.beginPath();
+            ctx.setLineDash([3, 3]);
+            ctx.strokeStyle = '#dc2626';
+            ctx.lineWidth = 1;
+            ctx.moveTo(padding, toCanvasY(4));
+            ctx.lineTo(width - padding, toCanvasY(4));
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#dc2626';
+            ctx.fillText('m=4', width - padding - 30, toCanvasY(4) + 12);
+        }
+
+        sliderA.addEventListener('input', draw);
+        sliderB.addEventListener('input', draw);
+        window.addEventListener('resize', draw);
+
+        // Initial draw with a slight delay to ensure layout is ready
+        setTimeout(draw, 50);
+
+        // --- Checking Logic ---
+        const checkBtn = document.getElementById('check-btn');
+        const feedbackArea = document.getElementById('feedback-area');
+        const solutionCard = document.getElementById('solution-card');
+        const correctAnswer = '3'; // 3번 (33)
+
+        checkBtn.addEventListener('click', () => {
+            const selected = document.querySelector('input[name="answer"]:checked');
+            if(!selected) {
+                alert("정답을 선택해주세요.");
+                return;
+            }
+
+            feedbackArea.classList.remove('hidden');
+            solutionCard.classList.remove('hidden');
+
+            if(selected.value === correctAnswer) {
+                feedbackArea.className = "mt-4 p-4 rounded-lg text-center font-bold slide-up bg-green-100 text-green-700 border border-green-200";
+                feedbackArea.innerHTML = "정답입니다! 정확하게 이해하고 계시네요.";
+            } else {
+                feedbackArea.className = "mt-4 p-4 rounded-lg text-center font-bold slide-up bg-red-100 text-red-700 border border-red-200";
+                feedbackArea.innerHTML = "아쉽네요. 아래 풀이를 확인해보세요.";
+            }
+
+            // Smooth scroll to solution
+            setTimeout(() => {
+                solutionCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        });
+    </script>
+</body>
+</html>
